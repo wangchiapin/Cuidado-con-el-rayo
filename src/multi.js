@@ -95,7 +95,8 @@ function mpEnter(code,host){
   waitRM().then(function(rm){
     return rm.uid().then(function(uid){
       MP=mpFresh(); MP.on=true; MP.code=code; MP.host=host; MP.uid=uid; MP.t0=Date.now();
-      MP.unsub=rm.listen(code,function(r){ if(MP.code!==code) return; MP.room=r; MP.gotRoom=true; mpBank(r); mpSync(); },
+      MP.unsub=rm.listen(code,function(r){ if(MP.code!==code) return; if(r&&r.cid&&window.HG_CID!==r.cid){ window.HG_CID=r.cid; if(window.HGGeo) HGGeo.cls(r.cid); }   // 國外免費次數：付費老師的班級房間不限制
+        MP.room=r; MP.gotRoom=true; mpBank(r); mpSync(); },
         function(list){ if(MP.code!==code) return; MP.pl={}; list.forEach(function(p){ p.joinedAt=mpTs(p.joinedAt); MP.pl[p.uid]=p; }); MP.gotPl=true; mpSync(); },
         function(){ if(MP.code===code) mpExit('mpErr'); });
       $('ov').hidden=false; $('ov').innerHTML='<div class="panel"><p class="lbSt">'+plain('lbLoading')+'</p></div>';
