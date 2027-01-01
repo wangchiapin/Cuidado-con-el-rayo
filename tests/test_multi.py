@@ -510,7 +510,7 @@ with sync_playwright() as p:
     check(AH.evaluate("()=>window.__nian.BYCH['饕'].r[0]") == 'tao1', '老師回到自己的題庫頁面，題庫的字還在（練習連結照用）')
 
 
-    print('== 老師班級房間：固定房號、35 人、成績進老師中心')
+    print('== 老師班級房間：固定房號、35 人、成績進華師工具箱')
     CLS = 'clsroom1234'
     BE.docs['classes/' + CLS] = {'owner': 'T1', 'slot': 0, 'name': '週三班', 'showBoard': False, 'rc': '7312', 'updatedAt': 'x'}
     for c_ in list(b.contexts): c_.close()

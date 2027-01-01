@@ -1,6 +1,6 @@
-# 班級連結／練習連結／老師中心按鈕測試：python3 tests/test_class.py
+# 班級連結／練習連結／華師工具箱按鈕測試：python3 tests/test_class.py
 # 用假的 Firebase（不連網）。檢查：維修開關、鎖定的設定、成績（class_scores）與逐題紀錄（class_plays）寫入的資料是否符合
-# game-kit 規則正本（subscription-48d3c）的 class_scores／class_plays 規則、自訂題庫、班級排行榜、練習連結不記成績、老師中心按鈕。
+# game-kit 規則正本（subscription-48d3c）的 class_scores／class_plays 規則、自訂題庫、班級排行榜、練習連結不記成績、華師工具箱按鈕。
 import os, re, json
 from playwright.sync_api import sync_playwright
 
@@ -113,7 +113,7 @@ def play(pg, kb, seq):
 
 CID = 'abcd1234efgh'
 BANK = 'bank1234abcd'
-# 自訂題庫（老師管理中心存的格式）：12 個字，「饕」是內建以外、老師自己打的讀音
+# 自訂題庫（華師工具箱存的格式）：12 個字，「饕」是內建以外、老師自己打的讀音
 CH = ['我','你','他','好','大','小','人','天','水','火','山','饕']
 CODES = ['wo3','ni3','ta1','hao3','da4','xiao3','ren2','tian1','shui3','huo3','shan1','tao1']
 def bank_doc(n=12, name='我的天打雷劈題庫'):
@@ -144,15 +144,15 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--no-sandbox'])
     allerrs = []
 
-    print('== 公開頁：多一顆「老師中心」鈕，其他照舊')
+    print('== 公開頁：多一顆「華師工具箱」鈕，其他照舊')
     ctx, pg, errs = open_page(b, '', {})
     check(pg.is_visible('#btnTeacher') and '老師' in pg.inner_text('#btnTeacher'), '首頁上排最後多一顆「老師」方塊鈕')
     names = pg.evaluate("()=>[...document.querySelectorAll('#iconRow>button')].map(b=>b.id)")
-    check(names == ['btnMulti', 'btnLb', 'btnSet', 'btnHelp', 'btnSnd', 'btnTeacher'], '上排順序：連線、🏆、⚙、❓、🔊、老師中心：%s' % names)
+    check(names == ['btnMulti', 'btnLb', 'btnSet', 'btnHelp', 'btnSnd', 'btnTeacher'], '上排順序：連線、🏆、⚙、❓、🔊、華師工具箱：%s' % names)
     bx = pg.evaluate("()=>[...document.querySelectorAll('#iconRow>button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.left),Math.round(r.right),Math.round(r.top),Math.round(r.width)]})")
     check(all(x[2] == bx[0][2] for x in bx) and all(bx[i][1] <= bx[i+1][0] for i in range(5)) and bx[0][0] >= 0 and bx[-1][1] <= 390, '六顆鈕排成一排、不重疊、都在畫面內：%s' % bx)
     pg.click('#btnTeacher'); pg.wait_for_timeout(100)
-    check(pg.evaluate("window.__opened") == ['https://wangchiapin.github.io/profesor/#/home'], '按下去開老師管理中心首頁')
+    check(pg.evaluate("window.__opened") == ['https://wangchiapin.github.io/profesor/#/home'], '按下去開華師工具箱首頁')
     check(pg.is_visible('#btnLb') and pg.is_visible('#btnMulti'), '公開頁的 🏆 和連線鈕都還在')
     check(not pg.is_visible('#modeNote'), '公開頁沒有模式說明')
     check(pg.locator('#segN button').count() == 4 and pg.evaluate("()=>window.__nian.cfg.n") == 10, '公開頁題數選項還是 10／15／20／25')
@@ -192,7 +192,7 @@ with sync_playwright() as p:
     ctx, pg, errs = open_page(b, '&class=%s&lv=normal&n=15&kb=zhuyin' % CID, STORE_OPEN)
     mn = pg.inner_text('#modeNote')
     check('班級連結' in mn and '老師已設定' in mn and '15' in mn and '注音' in mn, '首頁說明：班級連結＋老師已設定的內容：%s' % mn.replace('\n', ' '))
-    check(not pg.is_visible('#btnLb') and not pg.is_visible('#btnMulti') and not pg.is_visible('#btnTeacher'), '班級連結看不到 🏆、連線、老師中心')
+    check(not pg.is_visible('#btnLb') and not pg.is_visible('#btnMulti') and not pg.is_visible('#btnTeacher'), '班級連結看不到 🏆、連線、華師工具箱')
     check(pg.is_visible('#btnSet') and pg.is_visible('#btnHelp'), '⚙ 和 ❓ 還在')
     pg.click('#btnSet'); pg.wait_for_selector('#bSetOk')
     vis = pg.evaluate("()=>['lScript','lLang','lKb','lLevel','lN'].map(i=>document.getElementById(i).offsetParent!==null)")
@@ -318,7 +318,7 @@ with sync_playwright() as p:
     ctx, pg, errs = open_page(b, '&b=' + BANK, STORE_OPEN)
     mn = pg.inner_text('#modeNote')
     check('練習連結' in mn and '我的天打雷劈題庫' in mn, '首頁說明：練習連結＋題庫名稱：%s' % mn.replace('\n', ' '))
-    check(not pg.is_visible('#btnLb') and pg.is_visible('#btnMulti') and not pg.is_visible('#btnTeacher'), '練習連結：沒有 🏆、沒有老師中心；連線對戰鈕還在（老師可以開房）')
+    check(not pg.is_visible('#btnLb') and pg.is_visible('#btnMulti') and not pg.is_visible('#btnTeacher'), '練習連結：沒有 🏆、沒有華師工具箱；連線對戰鈕還在（老師可以開房）')
     pg.click('#btnSet'); pg.wait_for_selector('#bSetOk')
     check(pg.locator('#segLevel button').count() == 2, '難度只有「簡單、普通」（自訂題庫沒有進階）')
     ns = [pg.locator('#segN button').nth(i).inner_text().split('\n')[0] for i in range(pg.locator('#segN button').count())]

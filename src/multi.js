@@ -363,7 +363,7 @@ function mpFinish(){
   setTimeout(function(){ if(MP.on&&MP.inGame&&MP.room&&MP.room.status==='finished'&&MP.room.n===r.n) mpResults(); },1500);
   sfx('done');
 }
-/* 老師班級房間：每個人自己把這一局的成績送給老師（走班級成績的同一條路；k 前面加 room-，老師中心分開統計） */
+/* 老師班級房間：每個人自己把這一局的成績送給老師（走班級成績的同一條路；k 前面加 room-，華師工具箱分開統計） */
 function mpClassSubmit(r,mineR){
   var n=NSTEP, struck=mineR<n, secs=Math.max(1,Math.min(3600,Math.round((Date.now()-(MP.rt0||MP.t0))/1000)));
   var log=[]; for(var i=0;i<n&&i<30&&r.qs[i]!==undefined;i++){ if(i<mineR) log.push({c:r.qs[i],ok:true}); else if(i===mineR&&struck) log.push({c:r.qs[i],ok:false}); }

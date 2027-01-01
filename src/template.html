@@ -458,8 +458,8 @@ var TXT = {
   helpTitle:['遊戲說明','游戏说明','Cómo se juega','How to play'],
   setDone:['完成','完成','Listo','Done'],
   mpBtn:['連線','连线','En línea','Online'],
-  teachBtn:['老師中心','老师中心','Profesor','Teacher'],
-  teachTitle:['老師中心（老師專用）','老师中心（老师专用）','Centro del profesor (para profesores)','Teacher center (for teachers)'],
+  teachBtn:['老師','老师','Profesor','Teacher'],
+  teachTitle:['華師工具箱（老師專用）','华师工具箱（老师专用）','Kit del profe (para profesores)','Teacher Toolkit (for teachers)'],
   noteClass:['班級連結：成績會自動送給老師','班级连结：成绩会自动送给老师','Enlace de clase: tu resultado se envía al profesor','Class link: your result goes to your teacher'],
   notePractice:['練習連結：不記成績、不上排行榜','练习连结：不记成绩、不上排行榜','Enlace de práctica: no guarda puntaje ni entra a la clasificación','Practice link: no scores saved, no leaderboard'],
   noteLock:['老師已設定：','老师已设定：','El profesor eligió: ','Set by your teacher: '],
@@ -540,10 +540,10 @@ var S={gid:0,running:false,paused:false,over:false,phase:'ask',tLeft:10,T:10,pha
   q:null,buf:'',missed:[],used:[],t0:0,pool:[],timeScale:1,lastSec:0,ci:0,log:[]};
 var P=LEVELS.normal;
 
-/* ---------- 班級連結／練習連結（老師管理中心產生；訂閱功能）----------
+/* ---------- 班級連結／練習連結（華師工具箱產生；訂閱功能）----------
    ?class=班級碼[&b=題庫碼][&lv=easy|normal|hard][&n=10～30][&kb=pinyin|zhuyin]   班級模式：成績自動回傳給老師；網址上帶了的設定學生不能改
    ?b=題庫碼                                                                       練習連結：用老師自訂題庫，不記成績、不上公開排行榜
-   維修開關：老師管理中心的 portalStatus/center-rayo（沒有這份文件＝維修中；off:false＝開放；?preview 老師預覽不受影響；讀不到開關就照常放行）
+   維修開關：華師工具箱的 portalStatus/center-rayo（沒有這份文件＝維修中；off:false＝開放；?preview 老師預覽不受影響；讀不到開關就照常放行）
    公開頁（沒有參數）完全照舊。 */
 var PHON=/*__PHON__*/;
 var QSP=new URLSearchParams(location.search);
@@ -572,7 +572,7 @@ function fixCfg(){
   if(levelList().indexOf(cfg.lv)<0) cfg.lv='normal';
   var ns=nList(); if(ns.indexOf(cfg.n)<0){ var b=10; ns.forEach(function(n){ if(n<=cfg.n) b=n; }); cfg.n=ns.indexOf(b)>=0?b:ns[0]; }
 }
-/* 把一個題庫（老師管理中心存的格式：每個字一個字串「繁\t簡\t讀音碼,讀音碼\t內建以外 1/0」）整理成題目 */
+/* 把一個題庫（華師工具箱存的格式：每個字一個字串「繁\t簡\t讀音碼,讀音碼\t內建以外 1/0」）整理成題目 */
 function parseBank(d){
   var arr=Array.isArray(d&&d.chars)?d.chars:[], seen={}, words=[];
   arr.slice(0,400).forEach(function(str){
@@ -1370,7 +1370,7 @@ try{
 }catch(e){ console.error('Firebase 初始化失敗', e); }
 </script>
 <script type="module">
-// 老師管理中心連線（班級連結、練習連結用）：Firebase 專案 subscription-48d3c，匿名登入。公開頁用不到，只有網址帶 ?class= 或 ?b= 才會連。
+// 華師工具箱連線（班級連結、練習連結用）：Firebase 專案 subscription-48d3c，匿名登入。公開頁用不到，只有網址帶 ?class= 或 ?b= 才會連。
 // 讀：portalStatus/center-rayo（維修開關）、classes/{班級碼}、shared_rayo/{題庫碼}
 // 寫：class_scores/{班級碼}_rayo_{設定}_{暱稱雜湊}（每人每個設定一筆最好成績）、class_plays（每局逐題紀錄）。規則見 game-kit 的 firebase-rules/subscription-48d3c.rules.txt
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1393,7 +1393,7 @@ try{
     if(!auth.currentUser) await signInAnonymously(auth);
     return getFirestore(app);
   })());
-  // 暱稱 → 16 個十六進位字（SHA-256 前 8 bytes），跟其他遊戲同一個算法，老師管理中心用它對同一個學生
+  // 暱稱 → 16 個十六進位字（SHA-256 前 8 bytes），跟其他遊戲同一個算法，華師工具箱用它對同一個學生
   async function nickHash(nick){
     const norm = String(nick).normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
     try{
@@ -1433,14 +1433,14 @@ try{
       return snap.docs.map(d => d.data()).filter(r => r.game === 'rayo' && r.k === k).sort((a, b) => b.best - a.best).slice(0, 10);
     }
   };
-}catch(e){ console.error('老師管理中心連線初始化失敗', e); }
+}catch(e){ console.error('華師工具箱連線初始化失敗', e); }
 </script>
 <script>/*__MUTE__*/</script>
 <script>/*__COPY__*/</script>
 <script>/*__VOICEHINT__*/</script>
 /*__PLAYS__*/
 <script>
-/* 老師使用紀錄：在老師管理中心登入過的瀏覽器才載入（學生不會多載入），開始一局記一次。說明見 profesor 的 README、js/usage.js */
+/* 老師使用紀錄：在華師工具箱登入過的瀏覽器才載入（學生不會多載入），開始一局記一次。說明見 profesor 的 README、js/usage.js */
 try { if (location.hostname === 'wangchiapin.github.io' && localStorage.getItem('profesor.teacher')) { var tuS = document.createElement('script'); tuS.src = '/profesor/js/usage.js'; tuS.dataset.game = 'rayo'; document.body.appendChild(tuS); } } catch (e) {}
 </script>
 <script>
